@@ -1,6 +1,6 @@
 import pool from "../config/db.js";
-import bcrypt from "bcryptjs";
-
+import bcrypt from "bcryptjs"
+// const bcrypt = require('bcrypt')
 
 export const registerUser = async (req , res) =>{
     try{
@@ -12,14 +12,25 @@ export const registerUser = async (req , res) =>{
     }
     const saltRound = 10
     //  Hash the password safely 
-    const hashpassword = await bcrypt.hashpassword(password , saltRound)
-    
-    const query = `insert into userRegister (fullname , email , password) values (
+    const hashpassword = await bcrypt.hash(password , saltRound)
+
+    const query = `insert into user_register (fullname , email , password) values (
     $1 , $2 , $3 ) RETURNING *`
-    const values = [fullname , email , password]
+    const values = [fullname , email , hashpassword]
 
     const result = await pool.query(query , values)
-    }
-    
 
+    res.status(201).json({
+        success: true,
+        message: "User Registered Successfully",
+        user: result.rows[0]
+    })
+    }catch (error) {
+    console.log(error);
+    res.status(500).json({
+        success: false,
+        message: error.message
+    })
+}
+    
 }
