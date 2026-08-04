@@ -9,6 +9,12 @@ export const registerUser = async (req , res) =>{
     if (!fullname || !email || !password) {
         return res.status(400).json({success: false , message : "Alll fields are Required "})
 
+    } 
+    // check if user already exist 
+    const checkUserQuery = `select * from user_register where email = $1`
+    const checkUserResult = await pool.query(checkUserQuery , [email])
+    if (checkUserResult.rows.length > 0) {
+        return res.status(400).json({success: false , message : "User Already Exist"})
     }
     const saltRound = 10
     //  Hash the password safely 
